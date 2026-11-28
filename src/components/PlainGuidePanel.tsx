@@ -3,9 +3,9 @@ import type { PlainGuide } from '../types';
 
 interface PlainGuidePanelProps {
   guide?: PlainGuide;
-  /** Compact mode hides trapTip (used as an active-recall hint before revealing answers) */
+  /** Compact mode shows only the plain explanation (no spoilers) while recalling cloze blanks */
   hintOnly?: boolean;
-  /** Minimal mode shows only analogy + trapTip (for pre-exam rapid scan) */
+  /** Minimal mode shows only plain explanation + trapTip */
   minimal?: boolean;
 }
 
@@ -21,21 +21,21 @@ export function PlainGuidePanel({
       <div className="plain-guide-row">
         <span className="plain-guide-label">
           <Lightbulb size={14} aria-hidden="true" />
-          说人话
+          大白话
         </span>
         <p className="plain-guide-text">{guide.analogy}</p>
       </div>
 
       {!minimal && !hintOnly && (
         <div className="plain-guide-row">
-          <span className="plain-guide-label is-logic">顺逻辑</span>
+          <span className="plain-guide-label is-logic">怎么记</span>
           <p className="plain-guide-text">{guide.logic}</p>
         </div>
       )}
 
       {!hintOnly && guide.trapTip && (
         <div className="plain-guide-row">
-          <span className="plain-guide-label is-trap">防踩坑</span>
+          <span className="plain-guide-label is-trap">易错坑</span>
           <p className="plain-guide-text is-trap-text">{guide.trapTip}</p>
         </div>
       )}

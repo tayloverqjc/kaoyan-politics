@@ -29,7 +29,7 @@ const VIEW_HEADERS: Record<ViewTab, { h1: string; sub: string; cta: string }> = 
   },
   catalog: {
     h1: '全册 100 核心考点精读台',
-    sub: '全部 100 个考点配齐「说人话 · 顺逻辑 · 防踩坑」拆解，清雅排版直击得分词。',
+    sub: '全部 100 个考点配齐「大白话 · 怎么记 · 易错坑」拆解，清雅排版直击得分词。',
     cta: '切换核心挖空',
   },
   meetings: {
