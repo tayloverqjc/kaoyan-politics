@@ -30,6 +30,7 @@ function createInitialState(): StudyProgressData {
     examDate: getDefaultExamDate(),
     theme: 'light',
     studyMode: 'color',
+    showPlainGuide: true,
     reviewCount: 0,
     lastStudyDate: getTodayIso(),
     streakDays: 1,
@@ -143,6 +144,10 @@ export function useStudyProgress() {
     setData((prev) => ({ ...prev, studyMode }));
   }, []);
 
+  const togglePlainGuide = useCallback(() => {
+    setData((prev) => ({ ...prev, showPlainGuide: !prev.showPlainGuide }));
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setData((prev) => ({
       ...prev,
@@ -203,6 +208,7 @@ export function useStudyProgress() {
     setCurrentDay,
     setExamDate,
     setStudyMode,
+    togglePlainGuide,
     toggleTheme,
     importJson,
     resetProgress,

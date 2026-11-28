@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, Search, X } from 'lucide-react';
+import { Eye, EyeOff, Lightbulb, Search, X } from 'lucide-react';
 import type { KnowledgeCard, MasteryState, StudyMode, SubjectName } from '../types';
+import { CARD_PLAIN_GUIDES } from '../data/plainGuides';
 import { KnowledgeCardView } from './KnowledgeCardView';
 
 interface CatalogViewProps {
@@ -8,11 +9,13 @@ interface CatalogViewProps {
   mastery: Record<number, MasteryState>;
   notes: Record<number, string>;
   studyMode: StudyMode;
+  showPlainGuide: boolean;
   initialSection?: string;
   focusCardId?: number | null;
   onSetMastery: (cardId: number, state: MasteryState) => void;
   onSaveNote: (cardId: number, text: string) => void;
   onSetStudyMode: (mode: StudyMode) => void;
+  onTogglePlainGuide: () => void;
   onJumpSection: (section: string) => void;
 }
 
@@ -21,11 +24,13 @@ export function CatalogView({
   mastery,
   notes,
   studyMode,
+  showPlainGuide,
   initialSection = 'ALL',
   focusCardId,
   onSetMastery,
   onSaveNote,
   onSetStudyMode,
+  onTogglePlainGuide,
   onJumpSection,
 }: CatalogViewProps) {
   const [subject, setSubject] = useState<'ALL' | SubjectName>('ALL');
@@ -73,11 +78,14 @@ export function CatalogView({
       const st = mastery[c.id] ?? 'unseen';
       if (masteryFilter !== 'ALL' && st !== masteryFilter) return false;
       if (!q) return true;
+      const g = CARD_PLAIN_GUIDES[c.id];
       return (
         c.code.includes(q) ||
         c.title.toLowerCase().includes(q) ||
         c.section.toLowerCase().includes(q) ||
         c.lines.some((l) => l.text.toLowerCase().includes(q)) ||
+        (g?.analogy.toLowerCase().includes(q) ?? false) ||
+        (g?.logic.toLowerCase().includes(q) ?? false) ||
         (notes[c.id] ?? '').toLowerCase().includes(q)
       );
     });
@@ -92,7 +100,7 @@ export function CatalogView({
             className="search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="实时筛选 100 个知识点：输入关键词、编号、口诀或批注内容"
+            placeholder="实时筛选 100 个知识点：输入关键词、编号、大白话类比或批注内容"
           />
           {query && (
             <button
@@ -172,7 +180,7 @@ export function CatalogView({
                 className={`segmented-item ${studyMode === 'color' ? 'is-active' : ''}`}
                 onClick={() => onSetStudyMode('color')}
               >
-                原彩精读
+                理解精读
               </button>
               <button
                 type="button"
@@ -193,9 +201,20 @@ export function CatalogView({
                 className={`segmented-item ${studyMode === 'mnemonic' ? 'is-active' : ''}`}
                 onClick={() => onSetStudyMode('mnemonic')}
               >
-                极简口诀
+                极简防坑
               </button>
             </div>
+
+            {studyMode === 'color' && (
+              <button
+                type="button"
+                className={`subtle-action ${showPlainGuide ? 'is-active' : ''}`}
+                onClick={onTogglePlainGuide}
+              >
+                <Lightbulb size={15} />
+                大白话拆解
+              </button>
+            )}
 
             {studyMode === 'cloze' && (
               <button
@@ -231,6 +250,7 @@ export function CatalogView({
               mastery={mastery[card.id] ?? 'unseen'}
               note={notes[card.id] ?? ''}
               studyMode={studyMode}
+              showPlainGuide={showPlainGuide}
               globalReveal={globalReveal}
               onSetMastery={(st) => onSetMastery(card.id, st)}
               onSaveNote={(txt) => onSaveNote(card.id, txt)}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Layers, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Layers, Lightbulb, Sparkles } from 'lucide-react';
 import type { KnowledgeCard, MasteryState, StudyMode } from '../types';
 import { KnowledgeCardView } from './KnowledgeCardView';
 
@@ -9,10 +9,12 @@ interface SprintWorkspaceProps {
   mastery: Record<number, MasteryState>;
   notes: Record<number, string>;
   studyMode: StudyMode;
+  showPlainGuide: boolean;
   onSelectDay: (day: number) => void;
   onSetMastery: (cardId: number, state: MasteryState) => void;
   onSaveNote: (cardId: number, text: string) => void;
   onSetStudyMode: (mode: StudyMode) => void;
+  onTogglePlainGuide: () => void;
   onStartDayFlashcards: (day: number) => void;
   onOpenMeetings: () => void;
   onJumpSection: (section: string) => void;
@@ -47,10 +49,12 @@ export function SprintWorkspace({
   mastery,
   notes,
   studyMode,
+  showPlainGuide,
   onSelectDay,
   onSetMastery,
   onSaveNote,
   onSetStudyMode,
+  onTogglePlainGuide,
   onStartDayFlashcards,
   onOpenMeetings,
   onJumpSection,
@@ -79,7 +83,6 @@ export function SprintWorkspace({
 
   return (
     <div>
-      {/* 20-Day Sprint Grid */}
       <section className="sprint-rail-section" aria-label="20天冲刺路线图">
         <div className="rail-toolbar">
           <h2 className="section-h2">20天冲刺路线图</h2>
@@ -133,7 +136,6 @@ export function SprintWorkspace({
         </div>
       </section>
 
-      {/* Study Mode & Queue Controls */}
       <div className="controls-bar">
         <div className="controls-left">
           <div className="segmented" role="tablist" aria-label="阅读与背诵模式">
@@ -144,7 +146,7 @@ export function SprintWorkspace({
               className={`segmented-item ${studyMode === 'color' ? 'is-active' : ''}`}
               onClick={() => onSetStudyMode('color')}
             >
-              原彩精读
+              理解精读
             </button>
             <button
               type="button"
@@ -165,9 +167,20 @@ export function SprintWorkspace({
               className={`segmented-item ${studyMode === 'mnemonic' ? 'is-active' : ''}`}
               onClick={() => onSetStudyMode('mnemonic')}
             >
-              极简口诀
+              极简防坑
             </button>
           </div>
+
+          {studyMode === 'color' && (
+            <button
+              type="button"
+              className={`subtle-action ${showPlainGuide ? 'is-active' : ''}`}
+              onClick={onTogglePlainGuide}
+            >
+              <Lightbulb size={15} />
+              大白话拆解
+            </button>
+          )}
 
           {studyMode === 'cloze' && (
             <button
@@ -203,7 +216,6 @@ export function SprintWorkspace({
         </div>
       </div>
 
-      {/* Special Reminder on Day 19 (Meetings Hall of Fame) */}
       {!showFuzzyQueue && currentDay === 19 && (
         <div
           className="kp-card"
@@ -214,7 +226,7 @@ export function SprintWorkspace({
             <div className="kp-head-main">
               <h3 className="kp-title">全书核心命脉：史纲会议专题</h3>
               <p className="kp-meta-line">
-                原作者重点叮嘱每年必考内容，建议切换到「会议大观」使用互动时间轴与四选一盲测反复速刷。
+                每年必考内容，建议切换到「会议大观」结合每场大白话历史背景与四选一盲测反复速刷。
               </p>
             </div>
             <button type="button" className="primary-cta" onClick={onOpenMeetings}>
@@ -224,7 +236,6 @@ export function SprintWorkspace({
         </div>
       )}
 
-      {/* Active Cards List */}
       <div className="cards-stack">
         {activeCards.length === 0 ? (
           <div className="kp-card">
@@ -241,6 +252,7 @@ export function SprintWorkspace({
               mastery={mastery[card.id] ?? 'unseen'}
               note={notes[card.id] ?? ''}
               studyMode={studyMode}
+              showPlainGuide={showPlainGuide}
               globalReveal={globalReveal}
               onSetMastery={(st) => onSetMastery(card.id, st)}
               onSaveNote={(txt) => onSaveNote(card.id, txt)}
@@ -250,7 +262,6 @@ export function SprintWorkspace({
         )}
       </div>
 
-      {/* Day Pager Footer */}
       {!showFuzzyQueue && (
         <div
           style={{

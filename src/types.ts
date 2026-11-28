@@ -81,6 +81,12 @@ export interface KnowledgeDataset {
   meetings: MeetingItem[];
 }
 
+export interface PlainGuide {
+  analogy: string;
+  logic: string;
+  trapTip?: string;
+}
+
 export type MasteryState = 'unseen' | 'fuzzy' | 'mastered';
 
 export type ViewTab = 'sprint' | 'catalog' | 'meetings' | 'flashcards';
@@ -97,6 +103,7 @@ export interface StudyProgressData {
   examDate: string; // YYYY-MM-DD
   theme: ThemeMode;
   studyMode: StudyMode;
+  showPlainGuide: boolean;
   reviewCount: number;
   lastStudyDate: string;
   streakDays: number;

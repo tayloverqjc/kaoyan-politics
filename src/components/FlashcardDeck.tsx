@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, RotateCcw, Shuffle } from 'lucide-react';
+import { Eye, Lightbulb, RotateCcw, Shuffle } from 'lucide-react';
 import type { KnowledgeCard, MasteryState } from '../types';
-import { RichLine } from './RichLine';
+import { CARD_PLAIN_GUIDES } from '../data/plainGuides';
+import { cleanEditorialTitle, RichLine } from './RichLine';
 import { HistoryTimelineDiagram } from './HistoryTimelineDiagram';
+import { PlainGuidePanel } from './PlainGuidePanel';
 
 type DeckScope = 'day' | 'fuzzy' | 'unseen' | 'meetings' | '马原' | '史纲' | '其他' | 'all';
 
@@ -25,6 +27,7 @@ export function FlashcardDeck({
   const [queue, setQueue] = useState<number[]>([]);
   const [cursor, setCursor] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [hintOpen, setHintOpen] = useState(false);
   const [sessionDone, setSessionDone] = useState({ mastered: 0, fuzzy: 0 });
   const [blankReveals, setBlankReveals] = useState<Record<string, boolean>>({});
 
@@ -60,6 +63,7 @@ export function FlashcardDeck({
       setQueue(ids);
       setCursor(0);
       setRevealed(false);
+      setHintOpen(false);
       setBlankReveals({});
       setSessionDone({ mastered: 0, fuzzy: 0 });
     },
@@ -81,6 +85,7 @@ export function FlashcardDeck({
   }, [cards]);
 
   const activeCard = queue[cursor] ? cardMap.get(queue[cursor]) : undefined;
+  const activeGuide = activeCard ? CARD_PLAIN_GUIDES[activeCard.id] : undefined;
 
   const rateCard = useCallback(
     (rating: 'fuzzy' | 'keep' | 'mastered') => {
@@ -88,7 +93,6 @@ export function FlashcardDeck({
       if (rating === 'fuzzy') {
         onSetMastery(activeCard.id, 'fuzzy');
         setSessionDone((s) => ({ ...s, fuzzy: s.fuzzy + 1 }));
-        // Re-insert into queue 2 slots later for active spaced reinforcement
         setQueue((q) => {
           const next = [...q];
           const insertAt = Math.min(next.length, cursor + 3);
@@ -101,21 +105,27 @@ export function FlashcardDeck({
       }
       setCursor((c) => c + 1);
       setRevealed(false);
+      setHintOpen(false);
       setBlankReveals({});
     },
     [activeCard, cursor, onSetMastery]
   );
 
-  // Keyboard shortcuts: Space to reveal, 1 fuzzy, 2 skip/keep, 3 mastered
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
         return;
       }
       if (!activeCard) return;
       if (e.code === 'Space') {
         e.preventDefault();
         setRevealed((v) => !v);
+      } else if (e.key.toLowerCase() === 'h' && !revealed) {
+        setHintOpen((v) => !v);
       } else if (revealed && e.key === '1') {
         rateCard('fuzzy');
       } else if (revealed && e.key === '2') {
@@ -191,7 +201,12 @@ export function FlashcardDeck({
               </span>
             </div>
 
-            <h2 className="flashcard-title">{activeCard.title}</h2>
+            <h2 className="flashcard-title">{cleanEditorialTitle(activeCard.title)}</h2>
+
+            {/* Show logical hint on demand before flip, or full plain guide once revealed */}
+            {activeGuide && (revealed || hintOpen) && (
+              <PlainGuidePanel guide={activeGuide} hintOnly={!revealed} />
+            )}
 
             <div className={`kp-body ${activeCard.hasDiagram ? 'is-wide' : ''}`}>
               {activeCard.hasDiagram ? (
@@ -203,19 +218,21 @@ export function FlashcardDeck({
                   </p>
                 )
               ) : (
-                activeCard.lines.map((line, idx) => (
-                  <RichLine
-                    key={`fc-${activeCard.id}-${cursor}-${idx}`}
-                    line={line}
-                    lineKey={`fc-${activeCard.id}-${cursor}-${idx}`}
-                    studyMode={revealed ? 'color' : 'cloze'}
-                    revealAll={revealed}
-                    revealedKeys={blankReveals}
-                    onToggleBlank={(k) =>
-                      setBlankReveals((prev) => ({ ...prev, [k]: !prev[k] }))
-                    }
-                  />
-                ))
+                activeCard.lines
+                  .filter((l) => l.kind !== 'mnemonic')
+                  .map((line, idx) => (
+                    <RichLine
+                      key={`fc-${activeCard.id}-${cursor}-${idx}`}
+                      line={line}
+                      lineKey={`fc-${activeCard.id}-${cursor}-${idx}`}
+                      studyMode={revealed ? 'color' : 'cloze'}
+                      revealAll={revealed}
+                      revealedKeys={blankReveals}
+                      onToggleBlank={(k) =>
+                        setBlankReveals((prev) => ({ ...prev, [k]: !prev[k] }))
+                      }
+                    />
+                  ))
               )}
             </div>
           </div>
@@ -223,7 +240,19 @@ export function FlashcardDeck({
           <div className="flashcard-actions">
             {!revealed ? (
               <>
-                <span className="kbd-hint">先尝试口头复述黑块遮盖处，再核对答案（快捷键 Space）</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  {activeGuide && (
+                    <button
+                      type="button"
+                      className={`subtle-action ${hintOpen ? 'is-active' : ''}`}
+                      onClick={() => setHintOpen((v) => !v)}
+                    >
+                      <Lightbulb size={15} />
+                      {hintOpen ? '收起提示 (H)' : '卡壳？看大白话逻辑提示 (H)'}
+                    </button>
+                  )}
+                  <span className="kbd-hint">按 Space 翻开答案</span>
+                </div>
                 <button type="button" className="primary-cta" onClick={() => setRevealed(true)}>
                   <Eye size={17} />
                   翻开全部答案

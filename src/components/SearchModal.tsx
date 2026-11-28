@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import type { KnowledgeCard, MeetingItem } from '../types';
+import { CARD_PLAIN_GUIDES, MEETING_PLAIN_GUIDES } from '../data/plainGuides';
+import { cleanEditorialTitle } from './RichLine';
 
 interface SearchModalProps {
   open: boolean;
@@ -43,21 +45,28 @@ export function SearchModal({
     const q = query.trim().toLowerCase();
     if (!q) return { cards: cards.slice(0, 8), meetings: [] as MeetingItem[] };
 
-    const matchedMeetings = meetings.filter(
-      (m) =>
+    const matchedMeetings = meetings.filter((m) => {
+      const mg = MEETING_PLAIN_GUIDES[m.id];
+      return (
         m.name.toLowerCase().includes(q) ||
         m.year.includes(q) ||
         m.rhyme.toLowerCase().includes(q) ||
+        (mg?.analogy.toLowerCase().includes(q) ?? false) ||
         m.lines.some((l) => l.text.toLowerCase().includes(q))
-    );
+      );
+    });
 
-    const matchedCards = cards.filter(
-      (c) =>
+    const matchedCards = cards.filter((c) => {
+      const g = CARD_PLAIN_GUIDES[c.id];
+      return (
         c.code.includes(q) ||
         c.title.toLowerCase().includes(q) ||
         c.section.toLowerCase().includes(q) ||
+        (g?.analogy.toLowerCase().includes(q) ?? false) ||
+        (g?.logic.toLowerCase().includes(q) ?? false) ||
         c.lines.some((l) => l.text.toLowerCase().includes(q))
-    );
+      );
+    });
 
     return {
       cards: matchedCards.slice(0, 14),
@@ -129,10 +138,10 @@ export function SearchModal({
                 }}
               >
                 <span className="search-res-title">
-                  知识点 {c.code} · {c.title}
+                  知识点 {c.code} · {cleanEditorialTitle(c.title)}
                 </span>
                 <span className="search-res-snippet">
-                  {c.subject} · {c.section} · {matchLine || '互动图谱'}
+                  {c.subject} · {c.section} · {CARD_PLAIN_GUIDES[c.id]?.analogy ?? matchLine}
                 </span>
               </button>
             );

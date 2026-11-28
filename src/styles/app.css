@@ -682,63 +682,131 @@ button {
   letter-spacing: 0.02em;
 }
 
-/* Text Tones matching PDF visual hierarchy */
+/* ==================== Plain-Language Understanding Panel ==================== */
+.plain-guide {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  background-color: var(--guide-bg);
+  border-left: 3px solid var(--guide-border);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 72ch;
+}
+
+.plain-guide.is-hint {
+  border-left-color: var(--cobalt);
+  background-color: var(--cobalt-soft);
+}
+
+.plain-guide-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+
+.plain-guide-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--guide-label);
+  white-space: nowrap;
+}
+
+.plain-guide.is-hint .plain-guide-label {
+  color: var(--cobalt);
+}
+
+.plain-guide-label.is-logic {
+  color: var(--ink-secondary);
+}
+
+.plain-guide-label.is-trap {
+  color: var(--accent);
+}
+
+.plain-guide-text {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.plain-guide-text.is-trap-text {
+  color: var(--ink-secondary);
+}
+
+/* Serene Editorial Typography & Surgical Keyword Emphasis */
 .seg-body {
   color: var(--ink);
+}
+
+.seg-lead {
+  color: var(--ink);
+  font-weight: 700;
+  margin-right: 2px;
 }
 
 .seg-muted {
   color: var(--ink-muted);
 }
 
-.seg-red {
+.seg-key {
+  background-color: var(--key-bg);
+  color: var(--key-ink);
+  font-weight: 600;
+  padding: 1px 4px;
+  margin: 0 1px;
+  border-radius: 3px;
+  border-bottom: 1.5px solid var(--key-underline);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.line-role-tag {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.line-role-tag.is-trap {
   color: var(--accent);
-  font-weight: 600;
 }
 
-.seg-blue {
+.line-role-tag.is-warning {
   color: var(--cobalt);
-  font-weight: 500;
 }
 
-.seg-green {
-  color: var(--jade);
-  font-weight: 600;
+/* Collapsible Original PDF Homophones */
+.orig-mnemonic-wrap {
+  margin-top: 12px;
 }
 
-.seg-icon {
-  margin-right: 3px;
+.orig-mnemonic-box {
+  margin-top: 6px;
+  padding: 10px 14px;
+  background-color: var(--bg-page);
+  border-left: 2px solid var(--border-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  max-width: 68ch;
 }
 
-.seg-underline {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+.orig-mnemonic-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  line-height: 1.65;
 }
 
-.seg-hl-yellow {
-  background-color: var(--hl-yellow);
-  padding: 1px 3px;
-  border-radius: 3px;
-}
-
-.seg-hl-cyan {
-  background-color: var(--hl-cyan);
-  padding: 1px 3px;
-  border-radius: 3px;
-}
-
-.seg-hl-green {
-  background-color: var(--hl-green);
-  padding: 1px 3px;
-  border-radius: 3px;
-}
-
-.seg-hl-blue {
-  background-color: var(--hl-blue);
-  padding: 1px 3px;
-  border-radius: 3px;
+.orig-mnemonic-line + .orig-mnemonic-line {
+  margin-top: 4px;
 }
 
 /* Interactive Cloze Blank Tape */
@@ -1441,6 +1509,13 @@ button {
   }
   .kp-card {
     padding: 18px 16px;
+  }
+  .plain-guide {
+    padding: 12px 14px;
+  }
+  .plain-guide-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
   .kp-card-head {
     flex-direction: column;

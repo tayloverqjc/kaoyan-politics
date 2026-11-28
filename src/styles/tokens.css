@@ -39,17 +39,21 @@
   --amber-soft: #fef6e7;
   --amber-border: #f4d8a3;
 
-  /* PDF highlighter tints */
-  --hl-yellow: #fef08a;
-  --hl-cyan: #a5f3fc;
-  --hl-green: #bbf7d0;
-  --hl-blue: #bfdbfe;
+  /* Refined Editorial Keyword Highlight (Mildliner 朱砂薄墨) */
+  --key-ink: #9f1d20;
+  --key-bg: #fdf1f0;
+  --key-underline: #e2a4a5;
+
+  /* Plain-Language Understanding Panel (松石浅纸) */
+  --guide-bg: #f3f7f5;
+  --guide-border: #1e6e4c;
+  --guide-label: #155c3e;
 
   /* Tactile Cloze Tape */
   --cloze-bg: #1c2433;
   --cloze-hover: #2d384d;
   --cloze-ink: #f8fafc;
-  --cloze-revealed-bg: #fef3c7;
+  --cloze-revealed-bg: #fef3e2;
 
   /* Layout & motion */
   --header-h: 60px;
@@ -89,13 +93,16 @@
   --amber-soft: #291f11;
   --amber-border: #553c17;
 
-  --hl-yellow: #594b14;
-  --hl-cyan: #134a57;
-  --hl-green: #16492f;
-  --hl-blue: #1b3869;
+  --key-ink: #fca5a5;
+  --key-bg: rgba(239, 75, 76, 0.14);
+  --key-underline: rgba(248, 113, 113, 0.45);
+
+  --guide-bg: #111c18;
+  --guide-border: #34b87d;
+  --guide-label: #4ade9d;
 
   --cloze-bg: #2a3548;
   --cloze-hover: #3b4a63;
   --cloze-ink: #e2e8f0;
-  --cloze-revealed-bg: #362c12;
+  --cloze-revealed-bg: #362914;
 }

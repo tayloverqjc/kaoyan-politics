@@ -24,22 +24,22 @@ const dataset = rawData as KnowledgeDataset;
 const VIEW_HEADERS: Record<ViewTab, { h1: string; sub: string; cta: string }> = {
   sprint: {
     h1: '20天速通考研政治一页纸',
-    sub: '每天精准斩杀 5 个原书高频考点，利用颜色锚点一键挖空主动回忆。',
+    sub: '每天先看大白话懂底层逻辑，再用浅朱砂核心词一键挖空，告别死记硬背。',
     cta: '开始今日抽背',
   },
   catalog: {
     h1: '全册 100 核心考点精读台',
-    sub: '完整保留《27考研政治一页纸》原彩重点、下划线真题词与谐音口诀。',
+    sub: '全部 100 个考点配齐「说人话 · 顺逻辑 · 防踩坑」拆解，清雅排版直击得分词。',
     cta: '切换核心挖空',
   },
   meetings: {
     h1: '史纲会议大观与口诀专场',
-    sub: '全书必考命脉：从 1921 中共一大到 2024 二十三中，口诀联动时间轴与极速盲测。',
+    sub: '从 1921 中共一大到 2024 二十三中，结合时代背景秒懂每一场会议的来龙去脉。',
     cta: '回到20天冲刺',
   },
   flashcards: {
     h1: '主动回忆闪卡抽背',
-    sub: '遮盖原书核心得分词，先口头复述再按空格翻牌核对，模糊项自动回炉强化。',
+    sub: '先默背遮盖得分词，卡壳按 H 看大白话逻辑提示，按空格核对、模糊项自动回炉。',
     cta: '查看薄弱模糊池',
   },
 };
@@ -54,6 +54,7 @@ export default function App() {
     setCurrentDay,
     setExamDate,
     setStudyMode,
+    togglePlainGuide,
     toggleTheme,
     importJson,
     resetProgress,
@@ -256,10 +257,12 @@ export default function App() {
             mastery={data.mastery}
             notes={data.notes}
             studyMode={data.studyMode}
+            showPlainGuide={data.showPlainGuide}
             onSelectDay={setCurrentDay}
             onSetMastery={setCardMastery}
             onSaveNote={setCardNote}
             onSetStudyMode={setStudyMode}
+            onTogglePlainGuide={togglePlainGuide}
             onStartDayFlashcards={(day) => {
               setCurrentDay(day);
               setFlashScope('day');
@@ -280,11 +283,13 @@ export default function App() {
             mastery={data.mastery}
             notes={data.notes}
             studyMode={data.studyMode}
+            showPlainGuide={data.showPlainGuide}
             initialSection={catalogSection}
             focusCardId={focusCardId}
             onSetMastery={setCardMastery}
             onSaveNote={setCardNote}
             onSetStudyMode={setStudyMode}
+            onTogglePlainGuide={togglePlainGuide}
             onJumpSection={handleJumpSection}
           />
         )}
@@ -294,8 +299,10 @@ export default function App() {
             meetings={dataset.meetings}
             rhymeGroups={dataset.meta.rhymeGroups}
             meetingMastered={data.meetingMastered}
+            showPlainGuide={data.showPlainGuide}
             focusMeetingId={focusMeetingId}
             onToggleMeetingMastered={toggleMeetingMastered}
+            onTogglePlainGuide={togglePlainGuide}
           />
         )}
 

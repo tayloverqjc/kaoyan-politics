@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { Check, Eye, EyeOff, Lightbulb, RefreshCw } from 'lucide-react';
 import type { MeetingEra, MeetingItem, RhymeGroup, StudyMode } from '../types';
+import { MEETING_PLAIN_GUIDES } from '../data/plainGuides';
 import { RichLine } from './RichLine';
+import { PlainGuidePanel } from './PlainGuidePanel';
 
 interface MeetingsHubProps {
   meetings: MeetingItem[];
   rhymeGroups: RhymeGroup[];
   meetingMastered: Record<string, boolean>;
+  showPlainGuide: boolean;
   focusMeetingId?: string | null;
   onToggleMeetingMastered: (meetingId: string) => void;
+  onTogglePlainGuide: () => void;
 }
 
 interface QuizQuestion {
@@ -22,7 +26,6 @@ function buildQuizQuestion(meetings: MeetingItem[], excludeId?: string): QuizQue
   const target = pool[Math.floor(Math.random() * pool.length)] ?? meetings[0];
   const clue = target.quizClues[Math.floor(Math.random() * target.quizClues.length)] ?? target.lines[0]?.text ?? '';
 
-  // Pick 3 distractors (preferring same era for exam-realistic interference!)
   const sameEra = meetings.filter((m) => m.id !== target.id && m.era === target.era);
   const otherEra = meetings.filter((m) => m.id !== target.id && m.era !== target.era);
   const shuffledSame = [...sameEra].sort(() => Math.random() - 0.5);
@@ -39,8 +42,10 @@ export function MeetingsHub({
   meetings,
   rhymeGroups,
   meetingMastered,
+  showPlainGuide,
   focusMeetingId,
   onToggleMeetingMastered,
+  onTogglePlainGuide,
 }: MeetingsHubProps) {
   const [subMode, setSubMode] = useState<'timeline' | 'quiz'>('timeline');
   const [eraFilter, setEraFilter] = useState<'ALL' | MeetingEra>('ALL');
@@ -49,7 +54,6 @@ export function MeetingsHub({
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
-  // Quiz state
   const [question, setQuestion] = useState<QuizQuestion>(() => buildQuizQuestion(meetings));
   const [selectedOptId, setSelectedOptId] = useState<string | null>(null);
   const [quizScore, setQuizScore] = useState({ correct: 0, total: 0, streak: 0 });
@@ -107,7 +111,6 @@ export function MeetingsHub({
 
   return (
     <div>
-      {/* Top Mode Switcher */}
       <div className="controls-bar" style={{ borderTop: 'none', paddingTop: 0 }}>
         <div className="controls-left">
           <div className="segmented" role="tablist" aria-label="会议大观学习方式">
@@ -118,7 +121,7 @@ export function MeetingsHub({
               className={`segmented-item ${subMode === 'timeline' ? 'is-active' : ''}`}
               onClick={() => setSubMode('timeline')}
             >
-              口诀与时间轴精背（已熟 {masteredCount}/{meetings.length}）
+              时间轴理解精背（已熟 {masteredCount}/{meetings.length}）
             </button>
             <button
               type="button"
@@ -164,7 +167,7 @@ export function MeetingsHub({
                 className={`segmented-item ${studyMode === 'color' ? 'is-active' : ''}`}
                 onClick={() => setStudyMode('color')}
               >
-                原彩划线
+                重点精读
               </button>
               <button
                 type="button"
@@ -179,6 +182,15 @@ export function MeetingsHub({
                 核心挖空
               </button>
             </div>
+
+            <button
+              type="button"
+              className={`subtle-action ${showPlainGuide ? 'is-active' : ''}`}
+              onClick={onTogglePlainGuide}
+            >
+              <Lightbulb size={15} />
+              大白话背景
+            </button>
 
             {studyMode === 'cloze' && (
               <button
@@ -196,11 +208,10 @@ export function MeetingsHub({
 
       {subMode === 'timeline' ? (
         <>
-          {/* Master 27-Line Rhyme Board */}
           <section style={{ marginBottom: '28px' }} aria-label="会议大观总口诀">
             <div className="rail-toolbar">
-              <h2 className="section-h2">一页纸会议总口诀（点击任意一句直达对应会议）</h2>
-              <span className="rail-meta">对应原书知识点 091</span>
+              <h2 className="section-h2">一页纸会议总纲（点击任意一句直达对应会议）</h2>
+              <span className="rail-meta">按时间演进分三季串联记忆</span>
             </div>
             <div className="rhyme-board">
               {rhymeGroups.map((group) => (
@@ -226,16 +237,17 @@ export function MeetingsHub({
             </div>
           </section>
 
-          {/* Interactive Timeline */}
           <section aria-label="历史会议时间轴详解">
             <div className="rail-toolbar">
               <h2 className="section-h2">33场必考会议与文献时间轴</h2>
-              <span className="rail-meta">下划线词即历年真题高频设问点</span>
+              <span className="rail-meta">先懂当时在解决什么燃眉之急，再记浅朱砂标注得分词</span>
             </div>
 
             <div className="meeting-timeline">
               {filteredMeetings.map((m) => {
                 const done = Boolean(meetingMastered[m.id]);
+                const guide = MEETING_PLAIN_GUIDES[m.id];
+                const coreLines = m.lines.filter((l) => l.kind !== 'mnemonic');
                 return (
                   <article
                     key={m.id}
@@ -258,10 +270,15 @@ export function MeetingsHub({
                       </button>
                     </header>
 
-                    {m.rhyme && <p className="meeting-rhyme-line">口诀：{m.rhyme}</p>}
+                    {guide && showPlainGuide && (
+                      <PlainGuidePanel
+                        guide={guide}
+                        hintOnly={studyMode === 'cloze' && !globalReveal}
+                      />
+                    )}
 
                     <div className="kp-body">
-                      {m.lines.map((line, idx) => (
+                      {coreLines.map((line, idx) => (
                         <RichLine
                           key={`${m.id}-${idx}`}
                           line={line}
@@ -280,12 +297,9 @@ export function MeetingsHub({
           </section>
         </>
       ) : (
-        /* Interactive Meeting Blind Quiz */
         <section className="quiz-stage" aria-label="会议极速盲测">
           <div className="quiz-meta">
-            <span>
-              根据核心真题关键词，选出对应的历史会议或决议
-            </span>
+            <span>根据真题核心表述，选出对应的历史会议或决议</span>
             <span>
               答对 {quizScore.correct}/{quizScore.total} · 连胜 {quizScore.streak}
             </span>
@@ -321,7 +335,15 @@ export function MeetingsHub({
 
           {selectedOptId && (
             <div className="quiz-feedback">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                }}
+              >
                 <strong
                   style={{
                     color: selectedOptId === question.meeting.id ? 'var(--jade)' : 'var(--accent)',
@@ -331,7 +353,6 @@ export function MeetingsHub({
                   {selectedOptId === question.meeting.id
                     ? `答对了！${question.meeting.year} ${question.meeting.name}`
                     : `正确答案：${question.meeting.year} ${question.meeting.name}`}
-                  {question.meeting.rhyme ? `（口诀：${question.meeting.rhyme}）` : ''}
                 </strong>
                 <button type="button" className="primary-cta" onClick={nextQuestion}>
                   <RefreshCw size={16} />
@@ -339,18 +360,23 @@ export function MeetingsHub({
                 </button>
               </div>
 
+              <PlainGuidePanel guide={MEETING_PLAIN_GUIDES[question.meeting.id]} />
+
               <div className="kp-body">
-                {question.meeting.lines.slice(0, 6).map((line, idx) => (
-                  <RichLine
-                    key={`qfb-${idx}`}
-                    line={line}
-                    lineKey={`qfb-${idx}`}
-                    studyMode="color"
-                    revealAll={true}
-                    revealedKeys={{}}
-                    onToggleBlank={() => {}}
-                  />
-                ))}
+                {question.meeting.lines
+                  .filter((l) => l.kind !== 'mnemonic')
+                  .slice(0, 5)
+                  .map((line, idx) => (
+                    <RichLine
+                      key={`qfb-${idx}`}
+                      line={line}
+                      lineKey={`qfb-${idx}`}
+                      studyMode="color"
+                      revealAll={true}
+                      revealedKeys={{}}
+                      onToggleBlank={() => {}}
+                    />
+                  ))}
               </div>
             </div>
           )}
