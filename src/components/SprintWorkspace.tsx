@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Layers, Lightbulb, Sparkles } from 'lucide-react';
-import type { KnowledgeCard, MasteryState, StudyMode } from '../types';
+import type { KnowledgeCard, MasteryState, StudyMode, Xiao8Question, Xiao8Result } from '../types';
 import { KnowledgeCardView } from './KnowledgeCardView';
 
 interface SprintWorkspaceProps {
@@ -10,6 +10,9 @@ interface SprintWorkspaceProps {
   notes: Record<number, string>;
   studyMode: StudyMode;
   showPlainGuide: boolean;
+  xiao8ByCard: Record<number, Xiao8Question[]>;
+  xiao8History: Record<string, Xiao8Result>;
+  onRecordXiao8: (qid: string, res: Xiao8Result) => void;
   onSelectDay: (day: number) => void;
   onSetMastery: (cardId: number, state: MasteryState) => void;
   onSaveNote: (cardId: number, text: string) => void;
@@ -50,6 +53,9 @@ export function SprintWorkspace({
   notes,
   studyMode,
   showPlainGuide,
+  xiao8ByCard,
+  xiao8History,
+  onRecordXiao8,
   onSelectDay,
   onSetMastery,
   onSaveNote,
@@ -254,6 +260,9 @@ export function SprintWorkspace({
               studyMode={studyMode}
               showPlainGuide={showPlainGuide}
               globalReveal={globalReveal}
+              matchedQuestions={xiao8ByCard[card.id] ?? []}
+              xiao8History={xiao8History}
+              onRecordXiao8={onRecordXiao8}
               onSetMastery={(st) => onSetMastery(card.id, st)}
               onSaveNote={(txt) => onSaveNote(card.id, txt)}
               onJumpSection={onJumpSection}

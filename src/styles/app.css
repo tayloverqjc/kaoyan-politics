@@ -499,6 +499,7 @@ button {
 }
 
 .kp-card {
+  scroll-margin-top: 84px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
   border-left: 4px solid var(--border-strong);
@@ -893,6 +894,197 @@ button {
 .note-textarea:focus {
   outline: none;
   border-color: var(--cobalt);
+}
+
+/* ==================== In-Card Xiao 8 Practice Drawer ==================== */
+.foot-link-btn.x8-trigger {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.foot-link-btn.x8-trigger.is-open {
+  color: var(--ink);
+}
+
+.x8-drawer {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.x8-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.x8-item.is-compact + .x8-item.is-compact {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.x8-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.x8-source {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.x8-hist {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.x8-hist.is-ok {
+  color: var(--jade);
+}
+
+.x8-hist.is-err {
+  color: var(--accent);
+}
+
+.x8-stem {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.78;
+  color: var(--ink);
+  font-weight: 500;
+  max-width: 72ch;
+}
+
+.x8-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 72ch;
+}
+
+.x8-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.x8-opt:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background-color: var(--bg-subtle);
+}
+
+.x8-opt.is-picked {
+  border-color: var(--cobalt);
+  background-color: var(--cobalt-soft);
+}
+
+.x8-opt.is-correct {
+  border-color: var(--jade);
+  background-color: var(--jade-soft);
+}
+
+.x8-opt.is-wrong {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.x8-opt-letter {
+  font-weight: 700;
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+  width: 18px;
+}
+
+.x8-opt.is-picked .x8-opt-letter {
+  color: var(--cobalt);
+}
+
+.x8-opt.is-correct .x8-opt-letter {
+  color: var(--jade);
+}
+
+.x8-opt.is-wrong .x8-opt-letter {
+  color: var(--accent);
+}
+
+.x8-opt-text {
+  flex: 1;
+}
+
+.x8-actions {
+  display: flex;
+  align-items: center;
+}
+
+.x8-feedback {
+  padding: 14px 16px;
+  background-color: var(--bg-page);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 72ch;
+}
+
+.x8-feedback-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.x8-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.x8-verdict.is-ok {
+  color: var(--jade);
+}
+
+.x8-verdict.is-err {
+  color: var(--accent);
+}
+
+.x8-analysis {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.75;
+  color: var(--ink-secondary);
+}
+
+.x8-analysis strong {
+  color: var(--ink);
+}
+
+.x8-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
 }
 
 .mnemonic-empty {

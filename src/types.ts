@@ -87,6 +87,26 @@ export interface PlainGuide {
   trapTip?: string;
 }
 
+export interface Xiao8Question {
+  id: string;
+  set: number;
+  num: number;
+  type: 'single' | 'multi';
+  stem: string;
+  options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+  answer: string;
+  analysis: string;
+  cardIds: number[];
+  meetingIds: string[];
+}
+
+export type Xiao8Result = 'correct' | 'wrong';
+
 export type MasteryState = 'unseen' | 'fuzzy' | 'mastered';
 
 export type ViewTab = 'sprint' | 'catalog' | 'meetings' | 'flashcards';
@@ -99,6 +119,7 @@ export interface StudyProgressData {
   mastery: Record<number, MasteryState>;
   notes: Record<number, string>;
   meetingMastered: Record<string, boolean>;
+  xiao8History: Record<string, Xiao8Result>;
   currentDay: number;
   examDate: string; // YYYY-MM-DD
   theme: ThemeMode;

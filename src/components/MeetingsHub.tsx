@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Eye, EyeOff, Lightbulb, RefreshCw } from 'lucide-react';
-import type { MeetingEra, MeetingItem, RhymeGroup, StudyMode } from '../types';
+import { Check, ClipboardCheck, Eye, EyeOff, Lightbulb, RefreshCw } from 'lucide-react';
+import type { MeetingEra, MeetingItem, RhymeGroup, StudyMode, Xiao8Question, Xiao8Result } from '../types';
 import { MEETING_PLAIN_GUIDES } from '../data/plainGuides';
 import { RichLine } from './RichLine';
 import { PlainGuidePanel } from './PlainGuidePanel';
+import { Xiao8QuestionCard } from './Xiao8QuestionCard';
 
 interface MeetingsHubProps {
   meetings: MeetingItem[];
   rhymeGroups: RhymeGroup[];
   meetingMastered: Record<string, boolean>;
   showPlainGuide: boolean;
+  xiao8ByMeeting: Record<string, Xiao8Question[]>;
+  xiao8History: Record<string, Xiao8Result>;
+  onRecordXiao8: (qid: string, res: Xiao8Result) => void;
   focusMeetingId?: string | null;
   onToggleMeetingMastered: (meetingId: string) => void;
   onTogglePlainGuide: () => void;
@@ -43,6 +47,9 @@ export function MeetingsHub({
   rhymeGroups,
   meetingMastered,
   showPlainGuide,
+  xiao8ByMeeting,
+  xiao8History,
+  onRecordXiao8,
   focusMeetingId,
   onToggleMeetingMastered,
   onTogglePlainGuide,
@@ -53,6 +60,7 @@ export function MeetingsHub({
   const [globalReveal, setGlobalReveal] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [openMeetingQuiz, setOpenMeetingQuiz] = useState<Record<string, boolean>>({});
 
   const [question, setQuestion] = useState<QuizQuestion>(() => buildQuizQuestion(meetings));
   const [selectedOptId, setSelectedOptId] = useState<string | null>(null);
@@ -290,6 +298,37 @@ export function MeetingsHub({
                         />
                       ))}
                     </div>
+
+                    {(xiao8ByMeeting[m.id]?.length ?? 0) > 0 && (
+                      <div className="kp-card-foot" style={{ marginTop: '14px' }}>
+                        <button
+                          type="button"
+                          className={`foot-link-btn x8-trigger ${openMeetingQuiz[m.id] ? 'is-open' : ''}`}
+                          onClick={() =>
+                            setOpenMeetingQuiz((prev) => ({ ...prev, [m.id]: !prev[m.id] }))
+                          }
+                        >
+                          <ClipboardCheck size={15} />
+                          {openMeetingQuiz[m.id]
+                            ? '收起 27肖八同源原题'
+                            : `顺手练 · 27肖八同源原题（${xiao8ByMeeting[m.id].length} 题）`}
+                        </button>
+                      </div>
+                    )}
+
+                    {openMeetingQuiz[m.id] && (xiao8ByMeeting[m.id]?.length ?? 0) > 0 && (
+                      <div className="x8-drawer">
+                        {xiao8ByMeeting[m.id].map((q) => (
+                          <Xiao8QuestionCard
+                            key={q.id}
+                            question={q}
+                            historyResult={xiao8History[q.id]}
+                            onRecordResult={onRecordXiao8}
+                            compact={true}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </article>
                 );
               })}

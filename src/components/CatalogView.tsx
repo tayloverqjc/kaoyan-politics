@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Eye, EyeOff, Lightbulb, Search, X } from 'lucide-react';
-import type { KnowledgeCard, MasteryState, StudyMode, SubjectName } from '../types';
+import type { KnowledgeCard, MasteryState, StudyMode, SubjectName, Xiao8Question, Xiao8Result } from '../types';
 import { CARD_PLAIN_GUIDES } from '../data/plainGuides';
 import { KnowledgeCardView } from './KnowledgeCardView';
 
@@ -10,6 +10,9 @@ interface CatalogViewProps {
   notes: Record<number, string>;
   studyMode: StudyMode;
   showPlainGuide: boolean;
+  xiao8ByCard: Record<number, Xiao8Question[]>;
+  xiao8History: Record<string, Xiao8Result>;
+  onRecordXiao8: (qid: string, res: Xiao8Result) => void;
   initialSection?: string;
   focusCardId?: number | null;
   onSetMastery: (cardId: number, state: MasteryState) => void;
@@ -25,6 +28,9 @@ export function CatalogView({
   notes,
   studyMode,
   showPlainGuide,
+  xiao8ByCard,
+  xiao8History,
+  onRecordXiao8,
   initialSection = 'ALL',
   focusCardId,
   onSetMastery,
@@ -252,6 +258,9 @@ export function CatalogView({
               studyMode={studyMode}
               showPlainGuide={showPlainGuide}
               globalReveal={globalReveal}
+              matchedQuestions={xiao8ByCard[card.id] ?? []}
+              xiao8History={xiao8History}
+              onRecordXiao8={onRecordXiao8}
               onSetMastery={(st) => onSetMastery(card.id, st)}
               onSaveNote={(txt) => onSaveNote(card.id, txt)}
               onJumpSection={onJumpSection}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CalendarClock,
@@ -10,37 +10,40 @@ import {
   Sun,
 } from 'lucide-react';
 import rawData from './data/knowledge.json';
-import type { KnowledgeDataset, ViewTab } from './types';
+import rawXiao8 from './data/xiao8.json';
+import type { KnowledgeDataset, ViewTab, Xiao8Question } from './types';
 import { useStudyProgress } from './hooks/useStudyProgress';
 import { SprintWorkspace } from './components/SprintWorkspace';
 import { CatalogView } from './components/CatalogView';
 import { MeetingsHub } from './components/MeetingsHub';
-import { FlashcardDeck } from './components/FlashcardDeck';
+import { PracticeHub } from './components/PracticeHub';
 import { SearchModal } from './components/SearchModal';
 import { SettingsModal } from './components/SettingsModal';
 
 const dataset = rawData as KnowledgeDataset;
+const xiao8Questions = rawXiao8 as Xiao8Question[];
+const xiao8CoveredCardCount = new Set(xiao8Questions.flatMap((q) => q.cardIds)).size;
 
 const VIEW_HEADERS: Record<ViewTab, { h1: string; sub: string; cta: string }> = {
   sprint: {
     h1: '20天速通考研政治一页纸',
-    sub: '每天先看大白话懂底层逻辑，再用浅朱砂核心词一键挖空，告别死记硬背。',
+    sub: '每天先看大白话理解底层逻辑，挖空默背得分词，再顺手练一道 27肖八同源原题。',
     cta: '开始今日抽背',
   },
   catalog: {
     h1: '全册 100 核心考点精读台',
-    sub: '全部 100 个考点配齐「大白话 · 怎么记 · 易错坑」拆解，清雅排版直击得分词。',
+    sub: `全部 100 个考点配齐「大白话 · 怎么记 · 易错坑」，${xiao8CoveredCardCount} 个核心考点直连 27肖八原题。`,
     cta: '切换核心挖空',
   },
   meetings: {
     h1: '史纲会议大观与口诀专场',
-    sub: '从 1921 中共一大到 2024 二十三中，结合时代背景秒懂每一场会议的来龙去脉。',
+    sub: '从 1921 中共一大到 2024 二十三中，结合时代背景秒懂会议来龙去脉并直刷 27肖八原题。',
     cta: '回到20天冲刺',
   },
   flashcards: {
-    h1: '主动回忆闪卡抽背',
-    sub: '先默背遮盖得分词，卡壳按 H 看大白话逻辑提示，按空格核对、模糊项自动回炉。',
-    cta: '查看薄弱模糊池',
+    h1: '抽背与 27肖八实战刷题',
+    sub: `集齐主动回忆闪卡、50 道易错雷区正误快刷、以及 ${xiao8Questions.length} 道 27肖八完整选择题与错题本。`,
+    cta: '进入肖八刷题',
   },
 };
 
@@ -51,6 +54,7 @@ export default function App() {
     setCardMastery,
     setCardNote,
     toggleMeetingMastered,
+    recordXiao8Result,
     setCurrentDay,
     setExamDate,
     setStudyMode,
@@ -67,7 +71,24 @@ export default function App() {
   const [catalogSection, setCatalogSection] = useState('ALL');
   const [focusCardId, setFocusCardId] = useState<number | null>(null);
   const [focusMeetingId, setFocusMeetingId] = useState<string | null>(null);
+  const [practiceTab, setPracticeTab] = useState<'flashcards' | 'truefalse' | 'xiao8'>('flashcards');
   const [flashScope, setFlashScope] = useState<'day' | 'fuzzy'>('day');
+
+  const { xiao8ByCard, xiao8ByMeeting } = useMemo(() => {
+    const byCard: Record<number, Xiao8Question[]> = {};
+    const byMeeting: Record<string, Xiao8Question[]> = {};
+    for (const q of xiao8Questions) {
+      for (const cid of q.cardIds) {
+        if (!byCard[cid]) byCard[cid] = [];
+        byCard[cid].push(q);
+      }
+      for (const mid of q.meetingIds) {
+        if (!byMeeting[mid]) byMeeting[mid] = [];
+        byMeeting[mid].push(q);
+      }
+    }
+    return { xiao8ByCard: byCard, xiao8ByMeeting: byMeeting };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -75,7 +96,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Global "/" shortcut to open instant search
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -95,9 +115,11 @@ export default function App() {
   const headerInfo = VIEW_HEADERS[tab];
   const masteredPct = Math.round((stats.mastered / dataset.meta.totalCards) * 100);
   const fuzzyPct = Math.round((stats.fuzzy / dataset.meta.totalCards) * 100);
+  const x8DoneCount = Object.keys(data.xiao8History).length;
 
   const handlePrimaryCta = () => {
     if (tab === 'sprint') {
+      setPracticeTab('flashcards');
       setFlashScope('day');
       setTab('flashcards');
     } else if (tab === 'catalog') {
@@ -105,7 +127,7 @@ export default function App() {
     } else if (tab === 'meetings') {
       setTab('sprint');
     } else {
-      setFlashScope('fuzzy');
+      setPracticeTab('xiao8');
     }
   };
 
@@ -183,7 +205,7 @@ export default function App() {
               onClick={() => setTab('flashcards')}
             >
               <Layers size={15} />
-              闪卡抽背
+              抽背刷题
             </button>
           </nav>
 
@@ -238,14 +260,14 @@ export default function App() {
                 <div className="progress-fill-fuzzy" style={{ width: `${fuzzyPct}%` }} />
               </div>
               <span className="progress-label">
-                已斩 {stats.mastered}/100 · 模糊 {stats.fuzzy} · 会议 {stats.meetingsDone}/{dataset.meta.totalMeetings}
+                已斩 {stats.mastered}/100 · 会议 {stats.meetingsDone}/{dataset.meta.totalMeetings} · 肖八已刷 {x8DoneCount}/{xiao8Questions.length}
               </span>
             </div>
           </div>
 
           <button type="button" className="primary-cta" onClick={handlePrimaryCta}>
             {tab === 'catalog' && data.studyMode === 'cloze'
-              ? '切回原彩精读'
+              ? '切回理解精读'
               : headerInfo.cta}
           </button>
         </section>
@@ -258,6 +280,9 @@ export default function App() {
             notes={data.notes}
             studyMode={data.studyMode}
             showPlainGuide={data.showPlainGuide}
+            xiao8ByCard={xiao8ByCard}
+            xiao8History={data.xiao8History}
+            onRecordXiao8={recordXiao8Result}
             onSelectDay={setCurrentDay}
             onSetMastery={setCardMastery}
             onSaveNote={setCardNote}
@@ -265,6 +290,7 @@ export default function App() {
             onTogglePlainGuide={togglePlainGuide}
             onStartDayFlashcards={(day) => {
               setCurrentDay(day);
+              setPracticeTab('flashcards');
               setFlashScope('day');
               setTab('flashcards');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -284,6 +310,9 @@ export default function App() {
             notes={data.notes}
             studyMode={data.studyMode}
             showPlainGuide={data.showPlainGuide}
+            xiao8ByCard={xiao8ByCard}
+            xiao8History={data.xiao8History}
+            onRecordXiao8={recordXiao8Result}
             initialSection={catalogSection}
             focusCardId={focusCardId}
             onSetMastery={setCardMastery}
@@ -300,6 +329,9 @@ export default function App() {
             rhymeGroups={dataset.meta.rhymeGroups}
             meetingMastered={data.meetingMastered}
             showPlainGuide={data.showPlainGuide}
+            xiao8ByMeeting={xiao8ByMeeting}
+            xiao8History={data.xiao8History}
+            onRecordXiao8={recordXiao8Result}
             focusMeetingId={focusMeetingId}
             onToggleMeetingMastered={toggleMeetingMastered}
             onTogglePlainGuide={togglePlainGuide}
@@ -307,26 +339,31 @@ export default function App() {
         )}
 
         {tab === 'flashcards' && (
-          <FlashcardDeck
+          <PracticeHub
+            key={`${practiceTab}-${flashScope}`}
             cards={dataset.cards}
+            xiao8Questions={xiao8Questions}
             currentDay={data.currentDay}
             mastery={data.mastery}
-            initialScope={flashScope}
+            xiao8History={data.xiao8History}
+            initialTab={practiceTab}
+            initialFlashScope={flashScope}
             onSetMastery={setCardMastery}
+            onRecordXiao8={recordXiao8Result}
+            onJumpCard={handleJumpCard}
           />
         )}
       </main>
 
       <footer className="site-footer">
         <span>
-          基于《2027 这就是一页纸·知识点手册》（澄潇宇编）整理 · 全部进度保存在本地浏览器
+          基于《2027 一页纸·知识点手册》与《2027 肖八》整合整理 · 进度与错题保存在本地浏览器
         </span>
         <span className="footer-poem">
           苍山如海，残阳如血 · 祝考研政治选择 40+
         </span>
       </footer>
 
-      {/* Mobile Bottom Tab Bar */}
       <nav className="mobile-nav" aria-label="移动端主导航">
         <button
           type="button"
@@ -370,7 +407,7 @@ export default function App() {
           }}
         >
           <Layers size={19} />
-          <span>抽背</span>
+          <span>刷题</span>
         </button>
       </nav>
 

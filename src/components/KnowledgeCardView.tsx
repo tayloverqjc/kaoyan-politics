@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Eye, EyeOff, Lightbulb, NotebookPen } from 'lucide-react';
-import type { KnowledgeCard, MasteryState, StudyMode } from '../types';
+import { ChevronDown, ChevronUp, ClipboardCheck, Eye, EyeOff, Lightbulb, NotebookPen } from 'lucide-react';
+import type { KnowledgeCard, MasteryState, StudyMode, Xiao8Question, Xiao8Result } from '../types';
 import { CARD_PLAIN_GUIDES } from '../data/plainGuides';
 import { cleanEditorialTitle, RichLine } from './RichLine';
 import { HistoryTimelineDiagram } from './HistoryTimelineDiagram';
 import { PlainGuidePanel } from './PlainGuidePanel';
+import { Xiao8QuestionCard } from './Xiao8QuestionCard';
 
 interface KnowledgeCardViewProps {
   card: KnowledgeCard;
@@ -13,6 +14,9 @@ interface KnowledgeCardViewProps {
   studyMode: StudyMode;
   showPlainGuide: boolean;
   globalReveal: boolean;
+  matchedQuestions?: Xiao8Question[];
+  xiao8History?: Record<string, Xiao8Result>;
+  onRecordXiao8?: (qid: string, res: Xiao8Result) => void;
   onSetMastery: (state: MasteryState) => void;
   onSaveNote: (text: string) => void;
   onJumpSection?: (section: string) => void;
@@ -25,6 +29,9 @@ export function KnowledgeCardView({
   studyMode,
   showPlainGuide,
   globalReveal,
+  matchedQuestions = [],
+  xiao8History = {},
+  onRecordXiao8,
   onSetMastery,
   onSaveNote,
   onJumpSection,
@@ -33,6 +40,7 @@ export function KnowledgeCardView({
   const [cardReveal, setCardReveal] = useState(false);
   const [clozeHintOpen, setClozeHintOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
   const [origMnemonicOpen, setOrigMnemonicOpen] = useState(false);
   const [expandMinimalCard, setExpandMinimalCard] = useState(false);
 
@@ -165,6 +173,19 @@ export function KnowledgeCardView({
 
       <footer className="kp-card-foot">
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          {matchedQuestions.length > 0 && (
+            <button
+              type="button"
+              className={`foot-link-btn x8-trigger ${quizOpen ? 'is-open' : ''}`}
+              onClick={() => setQuizOpen((v) => !v)}
+            >
+              <ClipboardCheck size={15} />
+              {quizOpen
+                ? '收起 27肖八同源原题'
+                : `顺手练 · 27肖八同源原题（${matchedQuestions.length} 题）`}
+            </button>
+          )}
+
           <button
             type="button"
             className={`foot-link-btn ${note.trim() ? 'has-note' : ''}`}
@@ -200,6 +221,20 @@ export function KnowledgeCardView({
           </button>
         )}
       </footer>
+
+      {quizOpen && matchedQuestions.length > 0 && onRecordXiao8 && (
+        <div className="x8-drawer">
+          {matchedQuestions.map((q) => (
+            <Xiao8QuestionCard
+              key={q.id}
+              question={q}
+              historyResult={xiao8History[q.id]}
+              onRecordResult={onRecordXiao8}
+              compact={true}
+            />
+          ))}
+        </div>
+      )}
 
       {noteOpen && (
         <div className="note-drawer">

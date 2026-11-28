@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { MasteryState, StudyMode, StudyProgressData, ThemeMode } from '../types';
+import type { MasteryState, StudyMode, StudyProgressData, ThemeMode, Xiao8Result } from '../types';
 
 const STORAGE_KEY = 'kaoyan-politics-27-v1';
 
@@ -26,6 +26,7 @@ function createInitialState(): StudyProgressData {
     mastery: {},
     notes: {},
     meetingMastered: {},
+    xiao8History: {},
     currentDay: 1,
     examDate: getDefaultExamDate(),
     theme: 'light',
@@ -49,6 +50,7 @@ function loadProgress(): StudyProgressData {
       mastery: parsed.mastery ?? {},
       notes: parsed.notes ?? {},
       meetingMastered: parsed.meetingMastered ?? {},
+      xiao8History: parsed.xiao8History ?? {},
     };
   } catch {
     return createInitialState();
@@ -131,6 +133,16 @@ export function useStudyProgress() {
     });
   }, []);
 
+  const recordXiao8Result = useCallback((qid: string, result: Xiao8Result) => {
+    setData((prev) => ({
+      ...prev,
+      xiao8History: {
+        ...prev.xiao8History,
+        [qid]: result,
+      },
+    }));
+  }, []);
+
   const setCurrentDay = useCallback((day: number) => {
     const clamped = Math.max(1, Math.min(20, day));
     setData((prev) => ({ ...prev, currentDay: clamped }));
@@ -205,6 +217,7 @@ export function useStudyProgress() {
     setCardMastery,
     setCardNote,
     toggleMeetingMastered,
+    recordXiao8Result,
     setCurrentDay,
     setExamDate,
     setStudyMode,
