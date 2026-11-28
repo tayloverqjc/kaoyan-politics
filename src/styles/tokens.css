@@ -1,0 +1,101 @@
+:root {
+  /* Fonts: strict 2-family editorial pairing (Serif display + Sans body with tabular-nums) */
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+
+  /* Strict 3-size body scale (navbar wordmark & page h1 exempt) */
+  --text-heading: 1.25rem;   /* 20px */
+  --text-body: 1rem;         /* 16px */
+  --text-sm: 0.875rem;       /* 14px - zero sub-13px text anywhere */
+
+  /* Crisp Gallery Light: 宣石白 + 玄墨 + 娄山朱砂 */
+  --bg-page: #f5f6f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ebeff4;
+  --bg-hover: #e3e8f0;
+  --border: #dce2ea;
+  --border-strong: #bcc5d3;
+
+  --ink: #121721;
+  --ink-secondary: #434e60;
+  --ink-muted: #596579; /* > 5.4:1 contrast on white */
+
+  /* Signature accent: Loushan Vermilion 朱砂红 */
+  --accent: #c82829;
+  --accent-hover: #a71e1f;
+  --accent-soft: #fdf0f0;
+  --accent-border: #f3c8c8;
+
+  /* Semantic subject & original-PDF ink hierarchy */
+  --cobalt: #1d4ed8;
+  --cobalt-soft: #eef4ff;
+  --cobalt-border: #c7d8fe;
+
+  --jade: #157a4c;
+  --jade-soft: #eaf7f0;
+  --jade-border: #bce4ce;
+
+  --amber: #96520a;
+  --amber-soft: #fef6e7;
+  --amber-border: #f4d8a3;
+
+  /* PDF highlighter tints */
+  --hl-yellow: #fef08a;
+  --hl-cyan: #a5f3fc;
+  --hl-green: #bbf7d0;
+  --hl-blue: #bfdbfe;
+
+  /* Tactile Cloze Tape */
+  --cloze-bg: #1c2433;
+  --cloze-hover: #2d384d;
+  --cloze-ink: #f8fafc;
+  --cloze-revealed-bg: #fef3c7;
+
+  /* Layout & motion */
+  --header-h: 60px;
+  --max-w: 1180px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'] {
+  --bg-page: #0c1016;
+  --bg-surface: #141a23;
+  --bg-subtle: #1c2432;
+  --bg-hover: #242f41;
+  --border: #263142;
+  --border-strong: #394861;
+
+  --ink: #eef2f6;
+  --ink-secondary: #bcc7d6;
+  --ink-muted: #93a1b5;
+
+  --accent: #ef4b4c;
+  --accent-hover: #f86a6b;
+  --accent-soft: #2b181b;
+  --accent-border: #5a272b;
+
+  --cobalt: #6ea8fe;
+  --cobalt-soft: #142238;
+  --cobalt-border: #253f69;
+
+  --jade: #3dd68c;
+  --jade-soft: #11281f;
+  --jade-border: #1e4d3a;
+
+  --amber: #f6b74c;
+  --amber-soft: #291f11;
+  --amber-border: #553c17;
+
+  --hl-yellow: #594b14;
+  --hl-cyan: #134a57;
+  --hl-green: #16492f;
+  --hl-blue: #1b3869;
+
+  --cloze-bg: #2a3548;
+  --cloze-hover: #3b4a63;
+  --cloze-ink: #e2e8f0;
+  --cloze-revealed-bg: #362c12;
+}

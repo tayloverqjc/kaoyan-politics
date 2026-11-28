@@ -1,0 +1,103 @@
+export type TextTone = 'body' | 'muted' | 'red' | 'blue' | 'green' | 'icon';
+
+export type HighlightKind = 'yellow' | 'cyan' | 'green' | 'blue' | 'red-mask' | null;
+
+export interface LineSegment {
+  t: string;
+  tone: TextTone;
+  ul?: boolean;
+  hl?: HighlightKind;
+  cloze?: boolean;
+}
+
+export type LineKind =
+  | 'normal'
+  | 'point'
+  | 'mnemonic'
+  | 'trap'
+  | 'warning'
+  | 'meeting-title'
+  | 'rhyme';
+
+export interface CardLine {
+  kind: LineKind;
+  segments: LineSegment[];
+  text: string;
+}
+
+export type SubjectName = '马原' | '史纲' | '其他';
+
+export interface KnowledgeCard {
+  id: number;
+  code: string;
+  title: string;
+  subject: SubjectName;
+  section: string;
+  sprintDay: number;
+  pdfPages: number[];
+  hasDiagram: boolean;
+  clozeCount: number;
+  mnemonics: string[];
+  traps: string[];
+  lines: CardLine[];
+}
+
+export type MeetingEra = '上' | '中' | '下';
+
+export interface MeetingItem {
+  id: string;
+  era: MeetingEra;
+  name: string;
+  year: string;
+  rhyme: string;
+  lines: CardLine[];
+  quizClues: string[];
+}
+
+export interface RhymeGroup {
+  era: MeetingEra;
+  label: string;
+  lines: string[];
+}
+
+export interface KnowledgeDataset {
+  meta: {
+    title: string;
+    subtitle: string;
+    author: string;
+    edition: string;
+    totalCards: number;
+    totalMeetings: number;
+    totalDays: number;
+    poem: {
+      title: string;
+      author: string;
+      highlight: string;
+      lines: string[];
+    };
+    rhymeGroups: RhymeGroup[];
+  };
+  cards: KnowledgeCard[];
+  meetings: MeetingItem[];
+}
+
+export type MasteryState = 'unseen' | 'fuzzy' | 'mastered';
+
+export type ViewTab = 'sprint' | 'catalog' | 'meetings' | 'flashcards';
+
+export type StudyMode = 'color' | 'cloze' | 'mnemonic';
+
+export type ThemeMode = 'light' | 'dark';
+
+export interface StudyProgressData {
+  mastery: Record<number, MasteryState>;
+  notes: Record<number, string>;
+  meetingMastered: Record<string, boolean>;
+  currentDay: number;
+  examDate: string; // YYYY-MM-DD
+  theme: ThemeMode;
+  studyMode: StudyMode;
+  reviewCount: number;
+  lastStudyDate: string;
+  streakDays: number;
+}
