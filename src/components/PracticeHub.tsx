@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 import type { KnowledgeCard, MasteryState, Xiao8Question, Xiao8Result } from '../types';
 import { TRUE_FALSE_TRAPS } from '../data/trueFalseTraps';
+import { getPrimaryMatchMeta } from '../data/xiao8MatchMeta';
 import { FlashcardDeck } from './FlashcardDeck';
 import { Xiao8QuestionCard } from './Xiao8QuestionCard';
 import { cleanEditorialTitle } from './RichLine';
@@ -86,7 +87,23 @@ export function PracticeHub({
     [xiao8Questions]
   );
 
+  const x8DirectCount = useMemo(
+    () => xiao8Questions.filter((q) => getPrimaryMatchMeta(q)?.depth === 'direct').length,
+    [xiao8Questions]
+  );
+
+  const x8ExtendCount = useMemo(
+    () => xiao8Questions.filter((q) => getPrimaryMatchMeta(q)?.depth === 'extend').length,
+    [xiao8Questions]
+  );
+
   const filteredX8 = useMemo(() => {
+    if (x8Filter === 'direct') {
+      return xiao8Questions.filter((q) => getPrimaryMatchMeta(q)?.depth === 'direct');
+    }
+    if (x8Filter === 'extend') {
+      return xiao8Questions.filter((q) => getPrimaryMatchMeta(q)?.depth === 'extend');
+    }
     if (x8Filter === 'matched') {
       return xiao8Questions.filter((q) => q.cardIds.length > 0 || q.meetingIds.length > 0);
     }
@@ -265,6 +282,8 @@ export function PracticeHub({
                 aria-label="筛选27肖八试卷范围"
               >
                 <option value="matched">一页纸同源核心题（{x8MatchedCount} 题）</option>
+                <option value="direct">仅看考点直推题（{x8DirectCount} 题 · 一页纸可直出）</option>
+                <option value="extend">仅看拓展排雷题（{x8ExtendCount} 题 · 含一页纸补盲）</option>
                 <option value="wrong">我的肖八错题本（{x8WrongCount} 题）</option>
                 <option value="all">全部 27肖八完整选择题（{xiao8Questions.length} 题）</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -298,6 +317,7 @@ export function PracticeHub({
                     question={q}
                     historyResult={xiao8History[q.id]}
                     cardsById={cardsById}
+                    matchMeta={getPrimaryMatchMeta(q)}
                     onRecordResult={onRecordXiao8}
                     onJumpCard={onJumpCard}
                   />

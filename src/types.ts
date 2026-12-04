@@ -116,6 +116,19 @@ export interface Xiao8PlainGuide {
   };
 }
 
+export type Xiao8MatchDepth = 'direct' | 'extend';
+
+export interface Xiao8LinkMeta {
+  depth: Xiao8MatchDepth;
+  preHint?: string;
+  gapPatch?: string;
+}
+
+export interface Xiao8MatchMeta {
+  cards?: Record<number, Xiao8LinkMeta>;
+  meetings?: Record<string, Xiao8LinkMeta>;
+}
+
 export type Xiao8Result = 'correct' | 'wrong';
 
 export type MasteryState = 'unseen' | 'fuzzy' | 'mastered';

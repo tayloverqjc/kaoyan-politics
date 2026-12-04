@@ -2,6 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, ClipboardCheck, Eye, EyeOff, Lightbulb, RefreshCw } from 'lucide-react';
 import type { MeetingEra, MeetingItem, RhymeGroup, StudyMode, Xiao8Question, Xiao8Result } from '../types';
 import { MEETING_PLAIN_GUIDES } from '../data/plainGuides';
+import {
+  formatDrawerTriggerLabel,
+  getMeetingMatchMeta,
+  sortByMatchDepth,
+} from '../data/xiao8MatchMeta';
 import { RichLine } from './RichLine';
 import { PlainGuidePanel } from './PlainGuidePanel';
 import { Xiao8QuestionCard } from './Xiao8QuestionCard';
@@ -299,36 +304,45 @@ export function MeetingsHub({
                       ))}
                     </div>
 
-                    {(xiao8ByMeeting[m.id]?.length ?? 0) > 0 && (
-                      <div className="kp-card-foot" style={{ marginTop: '14px' }}>
-                        <button
-                          type="button"
-                          className={`foot-link-btn x8-trigger ${openMeetingQuiz[m.id] ? 'is-open' : ''}`}
-                          onClick={() =>
-                            setOpenMeetingQuiz((prev) => ({ ...prev, [m.id]: !prev[m.id] }))
-                          }
-                        >
-                          <ClipboardCheck size={15} />
-                          {openMeetingQuiz[m.id]
-                            ? '收起 27肖八同源原题'
-                            : `顺手练 · 27肖八同源原题（${xiao8ByMeeting[m.id].length} 题）`}
-                        </button>
-                      </div>
-                    )}
+                    {(xiao8ByMeeting[m.id]?.length ?? 0) > 0 && (() => {
+                      const { sorted, directCount, extendCount } = sortByMatchDepth(
+                        xiao8ByMeeting[m.id],
+                        (qid) => getMeetingMatchMeta(qid, m.id)
+                      );
+                      return (
+                        <>
+                          <div className="kp-card-foot" style={{ marginTop: '14px' }}>
+                            <button
+                              type="button"
+                              className={`foot-link-btn x8-trigger ${openMeetingQuiz[m.id] ? 'is-open' : ''}`}
+                              onClick={() =>
+                                setOpenMeetingQuiz((prev) => ({ ...prev, [m.id]: !prev[m.id] }))
+                              }
+                            >
+                              <ClipboardCheck size={15} />
+                              {openMeetingQuiz[m.id]
+                                ? '收起 27肖八配对练习'
+                                : formatDrawerTriggerLabel(directCount, extendCount)}
+                            </button>
+                          </div>
 
-                    {openMeetingQuiz[m.id] && (xiao8ByMeeting[m.id]?.length ?? 0) > 0 && (
-                      <div className="x8-drawer">
-                        {xiao8ByMeeting[m.id].map((q) => (
-                          <Xiao8QuestionCard
-                            key={q.id}
-                            question={q}
-                            historyResult={xiao8History[q.id]}
-                            onRecordResult={onRecordXiao8}
-                            compact={true}
-                          />
-                        ))}
-                      </div>
-                    )}
+                          {openMeetingQuiz[m.id] && (
+                            <div className="x8-drawer">
+                              {sorted.map((q) => (
+                                <Xiao8QuestionCard
+                                  key={q.id}
+                                  question={q}
+                                  historyResult={xiao8History[q.id]}
+                                  matchMeta={getMeetingMatchMeta(q.id, m.id)}
+                                  onRecordResult={onRecordXiao8}
+                                  compact={true}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </article>
                 );
               })}

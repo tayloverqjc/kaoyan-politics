@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp, ClipboardCheck, Eye, EyeOff, Lightbulb, NotebookPen } from 'lucide-react';
 import type { KnowledgeCard, MasteryState, StudyMode, Xiao8Question, Xiao8Result } from '../types';
 import { CARD_PLAIN_GUIDES } from '../data/plainGuides';
+import {
+  formatDrawerTriggerLabel,
+  getCardMatchMeta,
+  sortByMatchDepth,
+} from '../data/xiao8MatchMeta';
 import { cleanEditorialTitle, RichLine } from './RichLine';
 import { HistoryTimelineDiagram } from './HistoryTimelineDiagram';
 import { PlainGuidePanel } from './PlainGuidePanel';
@@ -173,18 +178,23 @@ export function KnowledgeCardView({
 
       <footer className="kp-card-foot">
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          {matchedQuestions.length > 0 && (
-            <button
-              type="button"
-              className={`foot-link-btn x8-trigger ${quizOpen ? 'is-open' : ''}`}
-              onClick={() => setQuizOpen((v) => !v)}
-            >
-              <ClipboardCheck size={15} />
-              {quizOpen
-                ? '收起 27肖八同源原题'
-                : `顺手练 · 27肖八同源原题（${matchedQuestions.length} 题）`}
-            </button>
-          )}
+          {matchedQuestions.length > 0 && (() => {
+            const { directCount, extendCount } = sortByMatchDepth(matchedQuestions, (qid) =>
+              getCardMatchMeta(qid, card.id)
+            );
+            return (
+              <button
+                type="button"
+                className={`foot-link-btn x8-trigger ${quizOpen ? 'is-open' : ''}`}
+                onClick={() => setQuizOpen((v) => !v)}
+              >
+                <ClipboardCheck size={15} />
+                {quizOpen
+                  ? '收起 27肖八配对练习'
+                  : formatDrawerTriggerLabel(directCount, extendCount)}
+              </button>
+            );
+          })()}
 
           <button
             type="button"
@@ -224,15 +234,18 @@ export function KnowledgeCardView({
 
       {quizOpen && matchedQuestions.length > 0 && onRecordXiao8 && (
         <div className="x8-drawer">
-          {matchedQuestions.map((q) => (
-            <Xiao8QuestionCard
-              key={q.id}
-              question={q}
-              historyResult={xiao8History[q.id]}
-              onRecordResult={onRecordXiao8}
-              compact={true}
-            />
-          ))}
+          {sortByMatchDepth(matchedQuestions, (qid) => getCardMatchMeta(qid, card.id)).sorted.map(
+            (q) => (
+              <Xiao8QuestionCard
+                key={q.id}
+                question={q}
+                historyResult={xiao8History[q.id]}
+                matchMeta={getCardMatchMeta(q.id, card.id)}
+                onRecordResult={onRecordXiao8}
+                compact={true}
+              />
+            )
+          )}
         </div>
       )}
 

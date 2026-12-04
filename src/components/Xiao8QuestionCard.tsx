@@ -2,13 +2,14 @@ import { useState } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
+  BookPlus,
   CheckCircle2,
   FileText,
   Lightbulb,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import type { KnowledgeCard, Xiao8Question, Xiao8Result } from '../types';
+import type { KnowledgeCard, Xiao8LinkMeta, Xiao8Question, Xiao8Result } from '../types';
 import { XIAO8_PLAIN_GUIDES } from '../data/xiao8Guides';
 import { cleanEditorialTitle } from './RichLine';
 
@@ -16,6 +17,7 @@ interface Xiao8QuestionCardProps {
   question: Xiao8Question;
   historyResult?: Xiao8Result;
   cardsById?: Map<number, KnowledgeCard>;
+  matchMeta?: Xiao8LinkMeta;
   onRecordResult: (qid: string, res: Xiao8Result) => void;
   onJumpCard?: (cardId: number) => void;
   compact?: boolean;
@@ -28,6 +30,7 @@ export function Xiao8QuestionCard({
   question,
   historyResult,
   cardsById,
+  matchMeta,
   onRecordResult,
   onJumpCard,
   compact = false,
@@ -76,15 +79,29 @@ export function Xiao8QuestionCard({
   return (
     <div className={`x8-item ${compact ? 'is-compact' : ''}`}>
       <div className="x8-head">
-        <span className="x8-source">
-          27肖八 第 {question.set} 套 · 第 {question.num} 题 · {isMulti ? '多选题' : '单选题'}
-        </span>
+        <div className="x8-head-left">
+          <span className="x8-source">
+            27肖八 第 {question.set} 套 · 第 {question.num} 题 · {isMulti ? '多选题' : '单选题'}
+          </span>
+          {matchMeta && (
+            <span className={`x8-depth-tag ${matchMeta.depth === 'direct' ? 'is-direct' : 'is-extend'}`}>
+              {matchMeta.depth === 'direct' ? '考点直推' : '拓展排雷'}
+            </span>
+          )}
+        </div>
         {historyResult && !submitted && (
           <span className={`x8-hist ${historyResult === 'correct' ? 'is-ok' : 'is-err'}`}>
             {historyResult === 'correct' ? '上次做对' : '上次做错'}
           </span>
         )}
       </div>
+
+      {compact && !submitted && matchMeta?.depth === 'extend' && matchMeta.preHint && (
+        <p className="x8-pre-hint">
+          <strong>拓展排雷提示：</strong>
+          {matchMeta.preHint}
+        </p>
+      )}
 
       <p className="x8-stem">{question.stem}</p>
 
@@ -151,6 +168,16 @@ export function Xiao8QuestionCard({
                 优先记忆
               </span>
               <p className="x8-memory-text">{plainGuide.memory}</p>
+            </div>
+          )}
+
+          {matchMeta?.depth === 'extend' && matchMeta.gapPatch && (
+            <div className="x8-gap-patch">
+              <span className="x8-gap-label">
+                <BookPlus size={14} />
+                一页纸补盲
+              </span>
+              <p className="x8-gap-text">{matchMeta.gapPatch}</p>
             </div>
           )}
 

@@ -940,6 +940,77 @@ button {
   color: var(--ink-muted);
 }
 
+.x8-head-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.x8-depth-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.x8-depth-tag.is-direct {
+  background-color: var(--jade-soft);
+  color: var(--jade);
+}
+
+.x8-depth-tag.is-extend {
+  background-color: var(--amber-soft);
+  color: var(--amber);
+}
+
+.x8-pre-hint {
+  margin: 0;
+  padding: 7px 11px;
+  border-left: 3px solid var(--amber);
+  background-color: var(--amber-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  max-width: 72ch;
+}
+
+.x8-pre-hint strong {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.x8-gap-patch {
+  padding: 10px 14px;
+  background-color: var(--bg-surface);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.x8-gap-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.x8-gap-text {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--ink);
+}
+
 .x8-hist {
   font-size: var(--text-sm);
   font-weight: 600;
