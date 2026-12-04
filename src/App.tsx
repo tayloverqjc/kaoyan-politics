@@ -2,23 +2,28 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CalendarClock,
+  Cloud,
+  CloudOff,
   Flame,
   Landmark,
   Layers,
   Moon,
+  RefreshCw,
   Search,
   Sun,
+  X,
 } from 'lucide-react';
 import rawData from './data/knowledge.json';
 import rawXiao8 from './data/xiao8.json';
 import type { KnowledgeDataset, ViewTab, Xiao8Question } from './types';
 import { useStudyProgress } from './hooks/useStudyProgress';
+import { useCloudSync } from './hooks/useCloudSync';
 import { SprintWorkspace } from './components/SprintWorkspace';
 import { CatalogView } from './components/CatalogView';
 import { MeetingsHub } from './components/MeetingsHub';
 import { PracticeHub } from './components/PracticeHub';
 import { SearchModal } from './components/SearchModal';
-import { SettingsModal } from './components/SettingsModal';
+import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 
 const dataset = rawData as KnowledgeDataset;
 const xiao8Questions = rawXiao8 as Xiao8Question[];
@@ -60,19 +65,31 @@ export default function App() {
     setStudyMode,
     togglePlainGuide,
     toggleTheme,
+    applySyncedData,
     importJson,
     resetProgress,
   } = useStudyProgress();
+
+  const sync = useCloudSync({
+    data,
+    onApplyMerged: applySyncedData,
+  });
 
   const [tab, setTab] = useState<ViewTab>('sprint');
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('sync');
   const [catalogSection, setCatalogSection] = useState('ALL');
   const [focusCardId, setFocusCardId] = useState<number | null>(null);
   const [focusMeetingId, setFocusMeetingId] = useState<string | null>(null);
   const [practiceTab, setPracticeTab] = useState<'flashcards' | 'truefalse' | 'xiao8'>('flashcards');
   const [flashScope, setFlashScope] = useState<'day' | 'fuzzy'>('day');
+
+  const openSettings = (initial: SettingsTab) => {
+    setSettingsTab(initial);
+    setSettingsOpen(true);
+  };
 
   const { xiao8ByCard, xiao8ByMeeting } = useMemo(() => {
     const byCard: Record<number, Xiao8Question[]> = {};
@@ -213,11 +230,48 @@ export default function App() {
             <button
               type="button"
               className="countdown-trigger"
-              onClick={() => setSettingsOpen(true)}
-              title="点击调整考研初试日期或备份进度"
+              onClick={() => openSettings('backup')}
+              title="点击调整考研初试日期或本地备份"
             >
               <CalendarClock size={15} />
               距考 {stats.daysLeft} 天
+            </button>
+
+            <button
+              type="button"
+              className={`icon-btn sync-icon-btn ${
+                sync.config
+                  ? sync.status === 'error'
+                    ? 'is-error'
+                    : 'is-connected'
+                  : ''
+              }`}
+              onClick={() => openSettings('sync')}
+              aria-label={
+                sync.config
+                  ? sync.status === 'error'
+                    ? '云同步异常，点击查看'
+                    : '跨设备云同步已开启，点击管理或扫码绑定手机'
+                  : '开启电脑与手机云同步'
+              }
+              title={
+                sync.config
+                  ? sync.status === 'syncing'
+                    ? '正在与云端同步…'
+                    : sync.status === 'error'
+                      ? `云同步异常：${sync.errorMsg}`
+                      : `已开启云同步（@${sync.config.username}），点击立即同步或扫码绑定手机`
+                  : '开启电脑 ↔ 手机云同步'
+              }
+            >
+              {sync.status === 'syncing' ? (
+                <RefreshCw size={16} className="is-spinning" />
+              ) : sync.status === 'error' ? (
+                <CloudOff size={17} />
+              ) : (
+                <Cloud size={17} />
+              )}
+              {sync.config && sync.status === 'synced' && <span className="sync-dot" aria-hidden="true" />}
             </button>
 
             <button
@@ -244,6 +298,20 @@ export default function App() {
       </header>
 
       <main className="page-shell">
+        {sync.noticeMsg && (
+          <div className="sync-toast" role="status">
+            <span>{sync.noticeMsg}</span>
+            <button
+              type="button"
+              className="sync-toast-close"
+              onClick={sync.clearNotice}
+              aria-label="关闭提示"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
+
         <section className="command-header">
           <div className="command-title-group">
             <h1 className="page-h1">{headerInfo.h1}</h1>
@@ -357,7 +425,9 @@ export default function App() {
 
       <footer className="site-footer">
         <span>
-          基于《2027 一页纸·知识点手册》与《2027 肖八》整合整理 · 进度与错题保存在本地浏览器
+          {sync.config
+            ? `基于《2027 一页纸·知识点手册》与《2027 肖八》整合整理 · 已开启 GitHub 私有云同步（@${sync.config.username}）`
+            : '基于《2027 一页纸·知识点手册》与《2027 肖八》整合整理 · 点击顶栏云图标可开启电脑与手机跨端同步'}
         </span>
         <span className="footer-poem">
           苍山如海，残阳如血 · 祝考研政治选择 40+
@@ -422,12 +492,20 @@ export default function App() {
 
       <SettingsModal
         open={settingsOpen}
+        initialTab={settingsTab}
         data={data}
         poem={dataset.meta.poem}
+        syncConfig={sync.config}
+        syncStatus={sync.status}
+        syncError={sync.errorMsg}
         onClose={() => setSettingsOpen(false)}
         onSetExamDate={setExamDate}
         onImportJson={importJson}
         onReset={resetProgress}
+        onConnectSync={sync.connect}
+        onSyncNow={sync.syncNow}
+        onDisconnectSync={sync.disconnect}
+        onToggleAutoSync={sync.toggleAutoSync}
       />
     </>
   );

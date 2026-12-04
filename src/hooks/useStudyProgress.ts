@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MasteryState, StudyMode, StudyProgressData, ThemeMode, Xiao8Result } from '../types';
+import { mergeProgress } from '../utils/syncMerge';
 
 const STORAGE_KEY = 'kaoyan-politics-27-v1';
 
@@ -12,7 +13,6 @@ function getTodayIso(): string {
 }
 
 function getDefaultExamDate(): string {
-  // Default to 20 days ahead so countdown opens right at 20 days for the user's sprint
   const target = new Date();
   target.setDate(target.getDate() + 20);
   const y = target.getFullYear();
@@ -35,6 +35,13 @@ function createInitialState(): StudyProgressData {
     reviewCount: 0,
     lastStudyDate: getTodayIso(),
     streakDays: 1,
+    updatedAt: 0,
+    masteryAt: {},
+    notesAt: {},
+    meetingMasteredAt: {},
+    xiao8HistoryAt: {},
+    examDateAt: 0,
+    currentDayAt: 0,
   };
 }
 
@@ -51,6 +58,13 @@ function loadProgress(): StudyProgressData {
       notes: parsed.notes ?? {},
       meetingMastered: parsed.meetingMastered ?? {},
       xiao8History: parsed.xiao8History ?? {},
+      masteryAt: parsed.masteryAt ?? {},
+      notesAt: parsed.notesAt ?? {},
+      meetingMasteredAt: parsed.meetingMasteredAt ?? {},
+      xiao8HistoryAt: parsed.xiao8HistoryAt ?? {},
+      updatedAt: parsed.updatedAt ?? 0,
+      examDateAt: parsed.examDateAt ?? 0,
+      currentDayAt: parsed.currentDayAt ?? 0,
     };
   } catch {
     return createInitialState();
@@ -84,6 +98,7 @@ export function useStudyProgress() {
   }, [data.theme]);
 
   const setCardMastery = useCallback((cardId: number, state: MasteryState) => {
+    const now = Date.now();
     setData((prev) => {
       const today = getTodayIso();
       let streak = prev.streakDays;
@@ -102,6 +117,8 @@ export function useStudyProgress() {
       return {
         ...prev,
         mastery: nextMastery,
+        masteryAt: { ...(prev.masteryAt ?? {}), [cardId]: now },
+        updatedAt: now,
         reviewCount: prev.reviewCount + 1,
         lastStudyDate: today,
         streakDays: streak,
@@ -110,6 +127,7 @@ export function useStudyProgress() {
   }, []);
 
   const setCardNote = useCallback((cardId: number, note: string) => {
+    const now = Date.now();
     setData((prev) => {
       const nextNotes = { ...prev.notes };
       if (note.trim()) {
@@ -117,11 +135,17 @@ export function useStudyProgress() {
       } else {
         delete nextNotes[cardId];
       }
-      return { ...prev, notes: nextNotes };
+      return {
+        ...prev,
+        notes: nextNotes,
+        notesAt: { ...(prev.notesAt ?? {}), [cardId]: now },
+        updatedAt: now,
+      };
     });
   }, []);
 
   const toggleMeetingMastered = useCallback((meetingId: string) => {
+    const now = Date.now();
     setData((prev) => {
       const next = { ...prev.meetingMastered };
       if (next[meetingId]) {
@@ -129,27 +153,50 @@ export function useStudyProgress() {
       } else {
         next[meetingId] = true;
       }
-      return { ...prev, meetingMastered: next };
+      return {
+        ...prev,
+        meetingMastered: next,
+        meetingMasteredAt: { ...(prev.meetingMasteredAt ?? {}), [meetingId]: now },
+        updatedAt: now,
+      };
     });
   }, []);
 
   const recordXiao8Result = useCallback((qid: string, result: Xiao8Result) => {
+    const now = Date.now();
     setData((prev) => ({
       ...prev,
       xiao8History: {
         ...prev.xiao8History,
         [qid]: result,
       },
+      xiao8HistoryAt: {
+        ...(prev.xiao8HistoryAt ?? {}),
+        [qid]: now,
+      },
+      updatedAt: now,
     }));
   }, []);
 
   const setCurrentDay = useCallback((day: number) => {
+    const now = Date.now();
     const clamped = Math.max(1, Math.min(20, day));
-    setData((prev) => ({ ...prev, currentDay: clamped }));
+    setData((prev) => ({
+      ...prev,
+      currentDay: clamped,
+      currentDayAt: now,
+      updatedAt: now,
+    }));
   }, []);
 
   const setExamDate = useCallback((examDate: string) => {
-    setData((prev) => ({ ...prev, examDate }));
+    const now = Date.now();
+    setData((prev) => ({
+      ...prev,
+      examDate,
+      examDateAt: now,
+      updatedAt: now,
+    }));
   }, []);
 
   const setStudyMode = useCallback((studyMode: StudyMode) => {
@@ -167,18 +214,28 @@ export function useStudyProgress() {
     }));
   }, []);
 
+  const applySyncedData = useCallback((merged: StudyProgressData) => {
+    setData((prev) => ({
+      ...merged,
+      // Always preserve local UI preferences on the current device
+      theme: prev.theme,
+      studyMode: prev.studyMode,
+      showPlainGuide: prev.showPlainGuide,
+    }));
+  }, []);
+
   const importJson = useCallback((jsonText: string): boolean => {
     try {
       const parsed = JSON.parse(jsonText) as Partial<StudyProgressData>;
       if (!parsed || typeof parsed !== 'object') return false;
-      setData((prev) => ({
-        ...prev,
-        mastery: parsed.mastery ?? prev.mastery,
-        notes: parsed.notes ?? prev.notes,
-        meetingMastered: parsed.meetingMastered ?? prev.meetingMastered,
-        currentDay: parsed.currentDay ?? prev.currentDay,
-        examDate: parsed.examDate ?? prev.examDate,
-      }));
+      const now = Date.now();
+      setData((prev) => {
+        const merged = mergeProgress(prev, parsed);
+        return {
+          ...merged,
+          updatedAt: Math.max(merged.updatedAt ?? 0, now),
+        };
+      });
       return true;
     } catch {
       return false;
@@ -186,11 +243,33 @@ export function useStudyProgress() {
   }, []);
 
   const resetProgress = useCallback(() => {
-    setData((prev) => ({
-      ...createInitialState(),
-      theme: prev.theme,
-      examDate: prev.examDate,
-    }));
+    const now = Date.now();
+    setData((prev) => {
+      // Write deletion tombstones so connected devices also respect an explicit reset
+      const masteryAt: Record<number, number> = { ...(prev.masteryAt ?? {}) };
+      for (const k of Object.keys(prev.mastery)) masteryAt[Number(k)] = now;
+      const notesAt: Record<number, number> = { ...(prev.notesAt ?? {}) };
+      for (const k of Object.keys(prev.notes)) notesAt[Number(k)] = now;
+      const meetingMasteredAt: Record<string, number> = { ...(prev.meetingMasteredAt ?? {}) };
+      for (const k of Object.keys(prev.meetingMastered)) meetingMasteredAt[k] = now;
+      const xiao8HistoryAt: Record<string, number> = { ...(prev.xiao8HistoryAt ?? {}) };
+      for (const k of Object.keys(prev.xiao8History)) xiao8HistoryAt[k] = now;
+
+      return {
+        ...createInitialState(),
+        theme: prev.theme,
+        studyMode: prev.studyMode,
+        showPlainGuide: prev.showPlainGuide,
+        examDate: prev.examDate,
+        examDateAt: prev.examDateAt ?? 0,
+        updatedAt: now,
+        masteryAt,
+        notesAt,
+        meetingMasteredAt,
+        xiao8HistoryAt,
+        currentDayAt: now,
+      };
+    });
   }, []);
 
   const stats = useMemo(() => {
@@ -223,6 +302,7 @@ export function useStudyProgress() {
     setStudyMode,
     togglePlainGuide,
     toggleTheme,
+    applySyncedData,
     importJson,
     resetProgress,
   };

@@ -128,4 +128,22 @@ export interface StudyProgressData {
   reviewCount: number;
   lastStudyDate: string;
   streakDays: number;
+  // Optional per-item timestamps for conflict-free cross-device sync
+  updatedAt?: number;
+  masteryAt?: Record<number, number>;
+  notesAt?: Record<number, number>;
+  meetingMasteredAt?: Record<string, number>;
+  xiao8HistoryAt?: Record<string, number>;
+  examDateAt?: number;
+  currentDayAt?: number;
 }
+
+export interface SyncConfig {
+  token: string;
+  gistId: string;
+  username: string;
+  autoSync: boolean;
+  lastSyncedAt?: number;
+}
+
+export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
