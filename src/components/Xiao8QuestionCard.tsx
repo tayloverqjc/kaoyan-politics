@@ -1,6 +1,15 @@
 import { useState } from 'react';
-import { ArrowUpRight, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  CheckCircle2,
+  FileText,
+  Lightbulb,
+  RotateCcw,
+  XCircle,
+} from 'lucide-react';
 import type { KnowledgeCard, Xiao8Question, Xiao8Result } from '../types';
+import { XIAO8_PLAIN_GUIDES } from '../data/xiao8Guides';
 import { cleanEditorialTitle } from './RichLine';
 
 interface Xiao8QuestionCardProps {
@@ -13,6 +22,7 @@ interface Xiao8QuestionCardProps {
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
+type DetailView = 'none' | 'plain' | 'official';
 
 export function Xiao8QuestionCard({
   question,
@@ -24,16 +34,19 @@ export function Xiao8QuestionCard({
 }: Xiao8QuestionCardProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
+  const [detailView, setDetailView] = useState<DetailView>('none');
 
   const isMulti = question.type === 'multi';
   const userAns = [...selected].sort().join('');
   const isCorrect = submitted && userAns === question.answer;
+  const plainGuide = XIAO8_PLAIN_GUIDES[question.id];
 
   const handleToggle = (letter: string) => {
     if (submitted) return;
     if (!isMulti) {
       setSelected([letter]);
       setSubmitted(true);
+      setDetailView('none');
       onRecordResult(question.id, letter === question.answer ? 'correct' : 'wrong');
     } else {
       setSelected((prev) =>
@@ -45,6 +58,7 @@ export function Xiao8QuestionCard({
   const handleSubmitMulti = () => {
     if (submitted || selected.length === 0) return;
     setSubmitted(true);
+    setDetailView('none');
     const ans = [...selected].sort().join('');
     onRecordResult(question.id, ans === question.answer ? 'correct' : 'wrong');
   };
@@ -52,6 +66,11 @@ export function Xiao8QuestionCard({
   const handleRedo = () => {
     setSelected([]);
     setSubmitted(false);
+    setDetailView('none');
+  };
+
+  const toggleDetail = (target: 'plain' | 'official') => {
+    setDetailView((prev) => (prev === target ? 'none' : target));
   };
 
   return (
@@ -125,7 +144,64 @@ export function Xiao8QuestionCard({
             </button>
           </div>
 
-          {question.analysis && (
+          {plainGuide && (
+            <div className="x8-memory-block">
+              <span className="x8-memory-label">
+                <Lightbulb size={14} />
+                优先记忆
+              </span>
+              <p className="x8-memory-text">{plainGuide.memory}</p>
+            </div>
+          )}
+
+          <div className="x8-detail-bar" role="group" aria-label="查看详细解析">
+            {plainGuide && (
+              <button
+                type="button"
+                className={`x8-detail-btn ${detailView === 'plain' ? 'is-active' : ''}`}
+                aria-expanded={detailView === 'plain'}
+                onClick={() => toggleDetail('plain')}
+              >
+                <BookOpen size={14} />
+                {detailView === 'plain' ? '收起大白话解析' : '查看大白话解析'}
+              </button>
+            )}
+            {question.analysis && (
+              <button
+                type="button"
+                className={`x8-detail-btn ${detailView === 'official' ? 'is-active' : ''}`}
+                aria-expanded={detailView === 'official'}
+                onClick={() => toggleDetail('official')}
+              >
+                <FileText size={14} />
+                {detailView === 'official' ? '收起官方解析' : '查看官方解析'}
+              </button>
+            )}
+          </div>
+
+          {detailView === 'plain' && plainGuide && (
+            <div className="x8-plain-panel">
+              <p className="x8-plain-explain">
+                <strong>大白话讲透：</strong>
+                {plainGuide.explain}
+              </p>
+              <ul className="x8-opt-breakdown">
+                {LETTERS.map((letter) => {
+                  const ok = question.answer.includes(letter);
+                  return (
+                    <li key={letter} className="x8-opt-row">
+                      <span className={`x8-opt-tag ${ok ? 'is-ok' : 'is-trap'}`}>
+                        {letter} {ok ? '正确' : '排除'}
+                      </span>
+                      <span>{plainGuide.options[letter]}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {detailView === 'official' && question.analysis && (
             <p className="x8-analysis">
               <strong>官方解析：</strong>
               {question.analysis}

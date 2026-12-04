@@ -105,6 +105,17 @@ export interface Xiao8Question {
   meetingIds: string[];
 }
 
+export interface Xiao8PlainGuide {
+  memory: string;
+  explain: string;
+  options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+  };
+}
+
 export type Xiao8Result = 'correct' | 'wrong';
 
 export type MasteryState = 'unseen' | 'fuzzy' | 'mastered';
